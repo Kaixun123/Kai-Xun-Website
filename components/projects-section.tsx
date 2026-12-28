@@ -1,202 +1,77 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Github, ArrowUpRight, X } from "lucide-react"
-import { AnimateIn } from "@/components/animate-in"
+import Image from "next/image"
+import { useRef, useState, type KeyboardEvent } from "react"
+import { ArrowUpRight, Github, Plus } from "lucide-react"
+import { projects } from "@/lib/portfolio"
 
-const projects = [
-  {
-    num: "01",
-    title: "SerenShift",
-    description:
-      "A web-based application for All-In-One, a leading printing solution equipment servicing company, to manage flexible work-from-home arrangements.",
-    tags: ["AWS", "JavaScript", "Node.js"],
-    image: "/serenshift_screenshot.jpg",
-    liveUrl: "#",
-    githubUrl: "https://github.com/Kaixun123/SerenShift",
-  },
-  {
-    num: "02",
-    title: "HungerHeroes",
-    description:
-      "A food donation and redistribution application that streamlines donating to local food banks. Built as part of an SMU module assignment.",
-    tags: ["Firebase", "Vue", "AWS"],
-    image: "/hungerheroes_screenshot.jpg",
-    liveUrl: "https://hungerheroes-5a8ed.web.app/",
-    githubUrl: "https://github.com/Kaixun123/HungerHeroes",
-  },
-  {
-    num: "03",
-    title: "Kunyah Ordering System",
-    description:
-      "Led a 6-member team to design and deploy a cloud-based admin system for small F&B businesses. Flask, MySQL, and Next.js with full WCAG accessibility compliance.",
-    tags: ["Python", "AWS", "Next.js"],
-    image: "/kunyah_screenshot.jpg",
-    liveUrl: "#",
-    githubUrl: "#",
-  },
-  {
-    num: "04",
-    title: "Beer Jio",
-    description:
-      "A Telegram bot that coordinates spontaneous beer meetups with friends through private location sharing and smart group coordination.",
-    tags: ["Python", "Telegram", "Google Calendar"],
-    image: "/beer_jio_bot_screenshot.jpg",
-    liveUrl: "#",
-    githubUrl: "https://github.com/Kaixun123/Beer-Jio-Bot",
-  },
-  {
-    num: "05",
-    title: "Terraform Builder",
-    description:
-      "A visual infrastructure scaffolding tool that generates production-ready Terraform configurations for AWS and Azure. Select templates, get full .tf files.",
-    tags: ["Terraform", "AWS", "Node.js", "Tailwind CSS"],
-    image: "/terraform_module_builder_screenshot.jpg",
-    liveUrl: "https://terraform-module-builder.vercel.app/",
-    githubUrl: "https://github.com/Kaixun123/Terraform-Module-Builder",
-  },
-  {
-    num: "06",
-    title: "Ecotrack",
-    description:
-      "Cloud-based uniform inventory management platform built for The Circular Classroom, featuring multi-role access control, bulk CSV donation processing, real-time analytics dashboards, PDF sustainability reporting, and a Linear Programming repurposing planner.",
-    tags: ["Terraform", "AWS", "Node.js", "Next.js", "Tailwind CSS"],
-    image: "/ecotrack_screenshot.jpg",
-    liveUrl: "#",
-    githubUrl: "#",
-  },
+const featured = [
+  { project: projects[6], category: "AI / Reading & discovery", challenge: "Turn a busy week of AI news into useful techniques worth trying.", contribution: "Built a feed-to-reading pipeline with ranked entries, articles, diagrams, and past issues. Public reading, with protected publishing controls." },
+  { project: projects[4], category: "Infrastructure / Tooling", challenge: "Make cloud infrastructure easier to scaffold.", contribution: "Visual template selection that generates Terraform files for AWS and Azure." },
+  { project: projects[5], category: "Cloud / Sustainability", challenge: "Manage donated uniforms and plan their next useful life.", contribution: "Multi-role access, bulk donations, analytics, sustainability reports, and a repurposing planner." },
 ]
+const otherProjects = [projects[2], projects[0], projects[1], projects[3]]
+type Project = (typeof projects)[number]
+
+function ProjectLinks({ project }: { project: Project }) {
+  return <div className="project-links">
+    {project.liveUrl !== "#" && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">Live project <ArrowUpRight size={15} /></a>}
+    {project.githubUrl !== "#" && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">Source code <Github size={15} /></a>}
+    {project.liveUrl === "#" && project.githubUrl === "#" && <span className="private-label">Private project</span>}
+  </div>
+}
 
 export function ProjectsSection() {
-  const [modalImage, setModalImage] = useState<{ src: string; title: string } | null>(null)
+  const [selected, setSelected] = useState(0)
+  const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  const { project, category, challenge, contribution } = featured[selected]
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setModalImage(null) }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [])
+  function handleKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next = index
+    if (event.key === "ArrowRight") next = (index + 1) % featured.length
+    else if (event.key === "ArrowLeft") next = (index + featured.length - 1) % featured.length
+    else if (event.key === "Home") next = 0
+    else if (event.key === "End") next = featured.length - 1
+    else return
+    event.preventDefault()
+    setSelected(next)
+    buttons.current[next]?.focus()
+  }
 
   return (
-    <section id="projects" className="py-28 relative" style={{ background: "#0e0d0b" }}>
-      {/* Image modal */}
-      {modalImage && (
-        <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center"
-          style={{ background: "rgba(14,13,11,0.92)", backdropFilter: "blur(6px)" }}
-          onClick={() => setModalImage(null)}
-        >
-          <button
-            className="absolute top-6 right-6 font-label hover:text-[#cafe00] transition-colors flex items-center gap-2"
-            onClick={() => setModalImage(null)}
-          >
-            <X size={16} /> Close
+    <section id="projects" className="section container" aria-labelledby="work-title">
+      <div className="section-heading">
+        <div><p className="eyebrow">01 / Things I have built</p><h2 id="work-title">Ideas into<br /><span className="serif-word">real things.</span></h2></div>
+        <p>Cloud tools, useful applications,<br />and a few experiments along the way.</p>
+      </div>
+      <div className="project-tabs" role="tablist" aria-label="Featured projects">
+        {featured.map(({ project: item }, index) => (
+          <button key={item.num} ref={element => { buttons.current[index] = element }} type="button" role="tab" id={`project-tab-${index}`} aria-selected={selected === index} aria-controls="featured-project" tabIndex={selected === index ? 0 : -1} onClick={() => setSelected(index)} onKeyDown={event => handleKey(event, index)}>
+            <span className="tab-number">0{index + 1}</span><span className="tab-title">{item.title === "Kunyah Ordering System" ? "Kunyah" : item.title}</span><ArrowUpRight size={16} />
           </button>
-          <div
-            className="max-w-5xl w-full mx-6"
-            style={{ border: "1px solid #2b2921" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="font-label px-4 py-2.5 flex items-center justify-between" style={{ background: "#161410", borderBottom: "1px solid #2b2921" }}>
-              <span>{modalImage.title}</span>
-              <span className="opacity-40">Click outside to close</span>
-            </div>
-            <img
-              src={modalImage.src}
-              alt={modalImage.title}
-              className="w-full max-h-[75vh] object-contain"
-              style={{ background: "#0e0d0b" }}
-            />
-          </div>
+        ))}
+      </div>
+      <article id="featured-project" className="featured-project" role="tabpanel" aria-labelledby={`project-tab-${selected}`} tabIndex={0}>
+        <a className="featured-image" href={project.image} target="_blank" rel="noopener noreferrer" aria-label={`View full ${project.title} screenshot`}>
+          <div className="window-bar" aria-hidden="true"><span /><span /><span /><small>{project.title}</small></div>
+          <Image key={project.image} src={project.image} alt={`${project.title} application screenshot`} width={1200} height={780} sizes="(max-width: 760px) 100vw, 55vw" />
+          <span className="image-open"><ArrowUpRight size={18} /></span>
+        </a>
+        <div className="project-story" key={project.num}>
+          <p className="eyebrow">{category}</p><h3>{project.title}</h3><p className="project-description">{project.description}</p>
+          <dl><div><dt>The challenge</dt><dd>{challenge}</dd></div><div><dt>The build</dt><dd>{contribution}</dd></div></dl>
+          <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+          <ProjectLinks project={project} />
         </div>
-      )}
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Section header */}
-        <AnimateIn direction="up">
-          <div className="flex items-end justify-between mb-16 pb-6 border-b" style={{ borderColor: "#2b2921" }}>
-            <div>
-              <p className="font-label mb-3">[ 01 ] — Work</p>
-              <h2
-                className="font-display text-[#f2ede4]"
-                style={{ fontSize: "clamp(3rem, 8vw, 6rem)" }}
-              >
-                Featured
-                <br />
-                Projects
-              </h2>
-            </div>
-            <p className="font-label hidden md:block pb-3">{projects.length} projects</p>
-          </div>
-        </AnimateIn>
-
-        {/* Project cards — large list */}
-        <div className="space-y-1">
-          {projects.map((project, index) => (
-            <AnimateIn key={index} direction="up" delay={index * 60}>
-              <div className="proj-card group">
-                <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto_160px] gap-6 p-6 md:p-8 items-center">
-                  {/* Number */}
-                  <div className="proj-num font-[900] italic" style={{ fontFamily: "var(--font-barlow)", fontSize: "2rem" }}>
-                    {project.num}
-                  </div>
-
-                  {/* Content */}
-                  <div>
-                    <h3 className="proj-title mb-3" style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)" }}>
-                      {project.title}
-                    </h3>
-                    <p className="proj-desc max-w-xl mb-5">{project.description}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {project.tags.map((tag, i) => (
-                        <span key={i} className="proj-tag">{tag}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex flex-col gap-2 items-start md:items-end">
-                    {project.liveUrl !== "#" && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="proj-link-btn"
-                      >
-                        Live <ArrowUpRight size={13} />
-                      </a>
-                    )}
-                    {project.githubUrl !== "#" && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="proj-link-btn"
-                      >
-                        Code <Github size={13} />
-                      </a>
-                    )}
-                    {project.liveUrl === "#" && project.githubUrl === "#" && (
-                      <span className="font-label opacity-40">Private</span>
-                    )}
-                  </div>
-
-                  {/* Thumbnail */}
-                  <div
-                    className="hidden md:block w-40 h-24 overflow-hidden flex-shrink-0 cursor-zoom-in"
-                    style={{ border: "1px solid #2b2921" }}
-                    onClick={() => setModalImage({ src: project.image, title: project.title })}
-                  >
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                      style={{ filter: "grayscale(30%)" }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </AnimateIn>
-          ))}
-        </div>
+      </article>
+      <div className="more-projects">
+        <div className="more-heading"><h3>More from the workshop.</h3><span>{String(otherProjects.length).padStart(2, "0")} more builds</span></div>
+        {otherProjects.map(item => (
+          <details className="archive-project" key={item.num}>
+            <summary><span>{item.title}</span><span className="archive-tags">{item.tags.slice(0, 2).join(" / ")}</span><Plus size={18} /></summary>
+            <div className="archive-content"><a href={item.image} target="_blank" rel="noopener noreferrer" aria-label={`View full ${item.title} screenshot`}><Image src={item.image} alt={`${item.title} screenshot`} width={700} height={430} sizes="(max-width: 760px) 100vw, 35vw" /></a><div><p>{item.description}</p><div className="tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div><ProjectLinks project={item} /></div></div>
+          </details>
+        ))}
       </div>
     </section>
   )
