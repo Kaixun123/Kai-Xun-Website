@@ -350,3 +350,8 @@ h3 { font-size: 21px; line-height: 1.3; font-weight: 550; letter-spacing: -.6px;
 @media (prefers-reduced-motion: reduce) {
   .avatar-motion-layer { transform: none; }
 }
+.play-day-link { display: flex; align-items: center; gap: 12px; margin-top: 24px; max-width: 390px; padding: 15px; background: #e8ecdf; border: 1px solid #ccd6c1; border-radius: 8px; color: var(--primary); }
+.play-day-link > span { flex: 1; }
+.play-day-link strong { display: block; font-size: 12px; font-weight: 550; }
+.play-day-link small { display: block; font-size: 10px; color: var(--muted-text); margin-top: 4px; line-height: 1.5; }
+.play-day-link:hover { background: #dfe8d4; }
